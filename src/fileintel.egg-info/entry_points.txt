@@ -1,0 +1,3 @@
+[console_scripts]
+fileintel = fileintel.cli:main
+fileintel-tui = fileintel.tui:main
