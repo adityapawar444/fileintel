@@ -1,9 +1,11 @@
+LICENSE
 README.md
 pyproject.toml
 src/fileintel/__init__.py
 src/fileintel/__main__.py
 src/fileintel/cli.py
 src/fileintel/cli_formatter.py
+src/fileintel/core.py
 src/fileintel/tui.py
 src/fileintel.egg-info/PKG-INFO
 src/fileintel.egg-info/SOURCES.txt
@@ -11,6 +13,13 @@ src/fileintel.egg-info/dependency_links.txt
 src/fileintel.egg-info/entry_points.txt
 src/fileintel.egg-info/requires.txt
 src/fileintel.egg-info/top_level.txt
+src/fileintel/api/__init__.py
+src/fileintel/api/app.py
+src/fileintel/api/routers/__init__.py
+src/fileintel/api/routers/duplicates.py
+src/fileintel/api/routers/large.py
+src/fileintel/api/routers/operations.py
+src/fileintel/api/routers/scan.py
 src/fileintel/app/__init__.py
 src/fileintel/app/scan_orchestrator.py
 src/fileintel/domain/__init__.py

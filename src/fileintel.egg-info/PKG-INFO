@@ -4,14 +4,18 @@ Version: 0.1.0
 Summary: Cross-platform CLI filesystem analysis tool
 Requires-Python: >=3.12
 Description-Content-Type: text/markdown
+License-File: LICENSE
 Requires-Dist: rich<14.0.0,>=13.7.0
 Requires-Dist: textual<1.0.0,>=0.58.0
 Requires-Dist: Send2Trash<2.0.0,>=1.8.3
+Requires-Dist: fastapi<1.0.0,>=0.110.0
+Requires-Dist: uvicorn<1.0.0,>=0.29.0
 Provides-Extra: dev
 Requires-Dist: pytest<9.0.0,>=8.0.0; extra == "dev"
 Requires-Dist: pytest-cov<6.0.0,>=5.0.0; extra == "dev"
 Requires-Dist: ruff<1.0.0,>=0.6.0; extra == "dev"
 Requires-Dist: mypy<2.0.0,>=1.10.0; extra == "dev"
+Dynamic: license-file
 
 # FileIntel
 
@@ -107,4 +111,44 @@ Optional checks:
 ```bash
 ruff check .
 mypy
+```
+
+## Build Standalone Windows Executable
+
+Local-only packaging for Windows testing (no publish step):
+
+1. Install PyInstaller in your Windows environment.
+2. Run the build script from repo root:
+
+```bat
+build_windows.bat
+```
+
+This generates:
+
+- `dist\fileintel.exe`
+
+You can then run from any directory, for example:
+
+```bat
+dist\fileintel.exe scan C:\Users\%USERNAME%\Downloads --allow-host-access
+```
+
+Manual build equivalent:
+
+```bat
+pyinstaller --onefile ^
+            --name fileintel ^
+            --clean ^
+            --hidden-import send2trash ^
+            --hidden-import rich ^
+            --hidden-import fileintel.tui ^
+            --paths src ^
+            src\fileintel\cli.py
+```
+
+If you need a spec-driven build, `fileintel.spec` is included:
+
+```bat
+pyinstaller --clean fileintel.spec
 ```

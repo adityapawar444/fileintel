@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
+import socket
 import sys
+import webbrowser
 from dataclasses import asdict
 from pathlib import Path
 
@@ -710,6 +713,55 @@ def cmd_tui(_args: argparse.Namespace) -> int:
     return int(tui_main())
 
 
+def _is_port_available(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind((host, port))
+        except OSError:
+            return False
+    return True
+
+
+def cmd_ui(_args: argparse.Namespace) -> int:
+    host = "127.0.0.1"
+    port = 8000
+    url = f"http://{host}:{port}"
+
+    if not _is_port_available(host, port):
+        print(f"error: port {port} is already in use", file=sys.stderr)
+        return 2
+
+    try:
+        from fileintel.api.app import app
+        import uvicorn
+    except ImportError as error:
+        print(f"error: missing UI dependencies: {error}", file=sys.stderr)
+        return 2
+
+    env = EnvironmentDetector().detect()
+    opened = False
+    if env.is_wsl and shutil.which("wslview"):
+        try:
+            opened = webbrowser.get("wslview").open(url, new=0, autoraise=True)
+        except webbrowser.Error:
+            opened = False
+    if not opened:
+        opened = webbrowser.open(url, new=0, autoraise=True)
+    if not opened:
+        print(f"warning: could not auto-open browser; open {url} manually", file=sys.stderr)
+
+    try:
+        uvicorn.run(app, host=host, port=port)
+        return 0
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
+        return 130
+    except OSError as error:
+        print(f"error: failed to launch UI server: {error}", file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fileintel",
@@ -787,6 +839,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     tui_parser = subparsers.add_parser("tui", help="Launch the terminal GUI.")
     tui_parser.set_defaults(handler=cmd_tui)
+
+    ui_parser = subparsers.add_parser("ui", help="Launch browser UI.")
+    ui_parser.set_defaults(handler=cmd_ui)
 
     return parser
 
